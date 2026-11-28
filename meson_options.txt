@@ -10,3 +10,6 @@ option(
   value: 'disabled',
   description: 'Build Clang libFuzzer targets with ASan and UBSan',
 )
+
+option('build_tests', type: 'boolean', value: false,
+       description: 'Include test binaries in the default build')

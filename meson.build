@@ -79,6 +79,7 @@ validation_cpp_test = executable(
   include_directories: public_inc,
   link_with: validation_library,
   install: false,
+  build_by_default: get_option('build_tests'),
 )
 test('validation-cpp', validation_cpp_test)
 
@@ -88,6 +89,7 @@ validation_text_regex_cpp_test = executable(
   include_directories: public_inc,
   link_with: validation_library,
   install: false,
+  build_by_default: get_option('build_tests'),
 )
 test('validation-text-regex-cpp', validation_text_regex_cpp_test)
 
@@ -97,6 +99,7 @@ validation_composition_test = executable(
   include_directories: public_inc,
   link_with: validation_library,
   install: false,
+  build_by_default: get_option('build_tests'),
 )
 test('validation-composition', validation_composition_test)
 
@@ -106,6 +109,7 @@ validation_c_api_test = executable(
   include_directories: public_inc,
   link_with: validation_library,
   install: false,
+  build_by_default: get_option('build_tests'),
 )
 test('validation-c-api', validation_c_api_test)
 
@@ -115,6 +119,7 @@ validation_text_regex_c_api_test = executable(
   include_directories: public_inc,
   link_with: validation_library,
   install: false,
+  build_by_default: get_option('build_tests'),
 )
 test('validation-text-regex-c-api', validation_text_regex_c_api_test)
 
@@ -142,6 +147,7 @@ validation_abi_layout_test = executable(
   'tests/abi_layout_test.c',
   include_directories: public_inc,
   install: false,
+  build_by_default: get_option('build_tests'),
 )
 test('validation-abi-layout', validation_abi_layout_test)
 
@@ -177,6 +183,7 @@ if lua_dep.found()
     'tests/lua_test_harness.cpp',
     dependencies: [lua_dep],
     install: false,
+    build_by_default: get_option('build_tests'),
   )
   test(
     'validation-lua-adapter',
