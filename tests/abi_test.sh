@@ -1,5 +1,6 @@
 #!/bin/sh
 set -eu
+export LC_ALL=C
 
 library=$1
 public_header=$2
@@ -31,7 +32,8 @@ if ! diff -u "$expected_symbols" "$actual_symbols"; then
   exit 1
 fi
 
-if ! diff -u "$abi_baseline" "$actual_symbols"; then
+sort "$abi_baseline" > "$temporary_directory/baseline-symbols"
+if ! diff -u "$temporary_directory/baseline-symbols" "$actual_symbols"; then
   echo "exported symbols differ from the frozen PLAINROOT_VALIDATION_0.1 ABI" >&2
   exit 1
 fi
