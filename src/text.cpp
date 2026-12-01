@@ -4,6 +4,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <string_view>
 
 namespace {
@@ -14,7 +15,8 @@ using plainroot_validation_detail::prepare_text_check;
 using plainroot_validation_detail::require_open_report;
 using plainroot_validation_detail::text_u64_parameter;
 
-plainroot_validation_result_v1
+// A result means preparation finished the check, including a reported issue.
+std::optional<plainroot_validation_result_v1>
 prepare(plainroot_validation_report *report, const char *field,
         size_t field_size, const char *text, size_t text_size,
         const plainroot_validation_text_options_v1 *options,
@@ -25,7 +27,8 @@ prepare(plainroot_validation_report *report, const char *field,
                          prepared, invalid_offset);
   if (status == PLAINROOT_VALIDATION_INVALID_UTF8)
     return append_invalid_utf8(report, field, field_size, invalid_offset);
-  return status;
+  if (status != PLAINROOT_VALIDATION_OK) return status;
+  return std::nullopt;
 }
 
 bool ascii_atext(unsigned char value) noexcept {
@@ -115,10 +118,9 @@ plainroot_validation_result_v1 plainroot_validation_validate_required_text_v1(
     const char *text, size_t text_size,
     const plainroot_validation_text_options_v1 *options) {
   std::string_view prepared;
-  const auto status =
-      prepare(report, field, field_size, text, text_size, options, prepared);
-  if (status != PLAINROOT_VALIDATION_OK)
-    return status;
+  if (const auto result =
+          prepare(report, field, field_size, text, text_size, options, prepared))
+    return *result;
   if (!prepared.empty())
     return PLAINROOT_VALIDATION_OK;
   return append_single_issue(report, PLAINROOT_VALIDATION_ISSUE_REQUIRED, field,
@@ -130,10 +132,9 @@ plainroot_validation_result_v1 plainroot_validation_validate_nonblank_text_v1(
     const char *text, size_t text_size,
     const plainroot_validation_text_options_v1 *options) {
   std::string_view prepared;
-  const auto status =
-      prepare(report, field, field_size, text, text_size, options, prepared);
-  if (status != PLAINROOT_VALIDATION_OK)
-    return status;
+  if (const auto result =
+          prepare(report, field, field_size, text, text_size, options, prepared))
+    return *result;
   if (plainroot_validation_detail::contains_non_whitespace_scalar(
           prepared.data(), prepared.size()))
     return PLAINROOT_VALIDATION_OK;
@@ -151,10 +152,9 @@ plainroot_validation_result_v1 plainroot_validation_validate_text_length_v1(
   if (minimum > maximum)
     return PLAINROOT_VALIDATION_INVALID_RULE;
   std::string_view prepared;
-  const auto status =
-      prepare(report, field, field_size, text, text_size, options, prepared);
-  if (status != PLAINROOT_VALIDATION_OK)
-    return status;
+  if (const auto result =
+          prepare(report, field, field_size, text, text_size, options, prepared))
+    return *result;
 
   uint64_t scalar_count = 0;
   if (!plainroot_validation_detail::count_utf8_scalars(
@@ -180,10 +180,9 @@ plainroot_validation_result_v1 plainroot_validation_validate_text_max_bytes_v1(
     const char *text, size_t text_size, uint32_t maximum_bytes,
     const plainroot_validation_text_options_v1 *options) {
   std::string_view prepared;
-  const auto status =
-      prepare(report, field, field_size, text, text_size, options, prepared);
-  if (status != PLAINROOT_VALIDATION_OK)
-    return status;
+  if (const auto result =
+          prepare(report, field, field_size, text, text_size, options, prepared))
+    return *result;
   if (prepared.size() <= maximum_bytes)
     return PLAINROOT_VALIDATION_OK;
   const auto parameter = text_u64_parameter(
@@ -197,10 +196,9 @@ plainroot_validation_result_v1 plainroot_validation_validate_email_text_v1(
     const char *text, size_t text_size,
     const plainroot_validation_text_options_v1 *options) {
   std::string_view prepared;
-  const auto status =
-      prepare(report, field, field_size, text, text_size, options, prepared);
-  if (status != PLAINROOT_VALIDATION_OK)
-    return status;
+  if (const auto result =
+          prepare(report, field, field_size, text, text_size, options, prepared))
+    return *result;
   if (valid_email(prepared))
     return PLAINROOT_VALIDATION_OK;
   return append_single_issue(report, PLAINROOT_VALIDATION_ISSUE_INVALID_EMAIL,

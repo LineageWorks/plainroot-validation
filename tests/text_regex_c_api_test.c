@@ -83,11 +83,21 @@ int main(void) {
             report, "utf8", 4, malformed, sizeof(malformed), NULL) ==
         PLAINROOT_VALIDATION_OK);
 
+  CHECK(plainroot_validation_validate_text_length_v1(
+            report, "utf8", 4, malformed, sizeof(malformed), 1, 2, NULL) ==
+        PLAINROOT_VALIDATION_OK);
+  CHECK(plainroot_validation_validate_text_max_bytes_v1(
+            report, "utf8", 4, malformed, sizeof(malformed), 1, NULL) ==
+        PLAINROOT_VALIDATION_OK);
+  CHECK(plainroot_validation_validate_email_text_v1(
+            report, "utf8", 4, malformed, sizeof(malformed), NULL) ==
+        PLAINROOT_VALIDATION_OK);
+
   CHECK(plainroot_validation_report_seal_v1(report) == PLAINROOT_VALIDATION_OK);
   size_t issue_count = 0;
   CHECK(plainroot_validation_report_issue_count_v1(report, &issue_count) ==
         PLAINROOT_VALIDATION_OK);
-  CHECK(issue_count == 8);
+  CHECK(issue_count == 11);
   plainroot_validation_issue_view_v1 issue;
   CHECK(get_issue(report, 0, &issue));
   CHECK(issue.code == PLAINROOT_VALIDATION_ISSUE_REQUIRED);
@@ -109,8 +119,10 @@ int main(void) {
   CHECK(issue.code == PLAINROOT_VALIDATION_ISSUE_INVALID_EMAIL);
   CHECK(get_issue(report, 6, &issue));
   CHECK(issue.code == PLAINROOT_VALIDATION_ISSUE_INVALID_EMAIL);
-  CHECK(get_issue(report, 7, &issue));
-  CHECK(issue.code == PLAINROOT_VALIDATION_ISSUE_INVALID_UTF8);
+  for (size_t i = 7; i < issue_count; ++i) {
+    CHECK(get_issue(report, i, &issue));
+    CHECK(issue.code == PLAINROOT_VALIDATION_ISSUE_INVALID_UTF8);
+  }
   CHECK(get_parameter(report, 7, 0, &parameter));
   CHECK(strcmp(parameter.name, "offset") == 0);
   CHECK(parameter.as.u64 == 0);
