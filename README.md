@@ -3,7 +3,7 @@
 `plainroot-validation` is an independent C++ library with a versioned C API
 for reusable input parsing and validation. The core library does not depend on
 the UI, toolkit, state store, Lua, settings service, or an event loop. An
-optional Lua 5.4 module adapts the same validators for scripted consumers.
+optional Lua module adapts the same validators for scripted consumers.
 
 ## Current status
 
@@ -40,9 +40,9 @@ meson setup build plainroot-validation
 meson compile -C build
 ```
 
-Lua 5.4 is detected automatically. Set `-Dlua_adapter=disabled` to build the
+Meson detects Lua 5.5 or 5.4 through pkg-config, preferring a versioned 5.5 package. Set `-Dlua_adapter=disabled` to build the
 core library without discovering or linking Lua, or `-Dlua_adapter=enabled` to
-require Lua 5.4 and build the optional module.
+require a supported Lua runtime and build the optional module.
 
 Run the CLI with one age value; it accepts the inclusive range 0 through 130:
 
@@ -122,8 +122,9 @@ them.
 ## Optional Lua adapter
 
 When enabled, Meson installs `plainroot_validation.so` under
-`$prefix/$libdir/lua/5.4`. Add that directory to `package.cpath` and load the
-module with `require("plainroot_validation")`. The adapter exposes only named
+`$prefix/$libdir/lua/5.5` or `$prefix/$libdir/lua/5.4`, matching the Lua ABI
+used at build time. Add that directory to `package.cpath` and load the module
+with `require("plainroot_validation")`. The adapter exposes only named
 built-in operations; input and regular-expression strings are passed to the
 validation library as data and are never compiled or evaluated as Lua.
 

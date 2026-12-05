@@ -267,7 +267,7 @@ touched status, issues, and asynchronous validation generations. These are
 form concerns, not validator state.
 
 Lua exposure follows the stable C++/C API and CLI demonstration. The optional
-Lua 5.4 module exposes allowlisted parser and rule names with structured
+Lua 5.4 or 5.5 module exposes allowlisted parser and rule names with structured
 results, and never evaluates input or patterns as programs. Its dependency is
 isolated to the adapter target; the core library remains Lua-independent.
 Builders are immutable snapshots and have a bounded maximum of 32 rules.

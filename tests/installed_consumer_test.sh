@@ -5,6 +5,7 @@ build_directory=$1
 source_directory=$2
 prefix=$3
 libdir=$4
+lua_abi=${5:-}
 temporary_directory=$(mktemp -d)
 trap 'rm -rf "$temporary_directory"' EXIT HUP INT TERM
 
@@ -16,6 +17,12 @@ installed_libdir="$stage_directory/$relative_prefix/$relative_libdir"
 pkgconfig_directory="$installed_libdir/pkgconfig"
 
 meson install -C "$build_directory" --destdir "$stage_directory"
+
+if [ -n "$lua_abi" ]; then
+  LD_LIBRARY_PATH="$installed_libdir" "$build_directory/plainroot-validation-lua-test" \
+    "$installed_libdir/lua/$lua_abi/plainroot_validation.so" \
+    "$source_directory/tests/lua_adapter_test.lua"
+fi
 
 if [ ! -f "$pkgconfig_directory/plainroot-validation.pc" ]; then
   echo "installed pkg-config metadata was not found at $pkgconfig_directory" >&2

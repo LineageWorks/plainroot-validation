@@ -160,12 +160,16 @@ installed_consumer_dependencies = [
 
 lua_adapter_feature = get_option('lua_adapter')
 lua_dep = dependency(
-  'lua',
-  version: '>=5.4,<5.5',
+  'lua5.5', 'lua55', 'lua-5.5', 'lua', 'lua5.4', 'lua54', 'lua-5.4',
+  version: ['>= 5.4', '< 5.6'],
+  method: 'pkg-config',
   required: lua_adapter_feature,
 )
 
+lua_abi = ''
 if lua_dep.found()
+  lua_version = lua_dep.version().split('.')
+  lua_abi = lua_version[0] + '.' + lua_version[1]
   lua_validation_module = shared_module(
     'plainroot_validation',
     'src/lua_module.cpp',
@@ -174,10 +178,8 @@ if lua_dep.found()
     link_with: validation_library,
     name_prefix: '',
     install: true,
-    install_dir: get_option('libdir') / 'lua' / '5.4',
+    install_dir: get_option('libdir') / 'lua' / lua_abi,
   )
-  installed_consumer_dependencies += [lua_validation_module]
-
   lua_test_harness = executable(
     'plainroot-validation-lua-test',
     'tests/lua_test_harness.cpp',
@@ -185,6 +187,7 @@ if lua_dep.found()
     install: false,
     build_by_default: get_option('build_tests'),
   )
+  installed_consumer_dependencies += [lua_validation_module, lua_test_harness]
   test(
     'validation-lua-adapter',
     lua_test_harness,
@@ -204,6 +207,7 @@ test(
     meson.current_source_dir(),
     get_option('prefix'),
     get_option('libdir'),
+    lua_abi,
   ],
   depends: installed_consumer_dependencies,
   suite: 'packaging',

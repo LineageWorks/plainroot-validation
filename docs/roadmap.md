@@ -135,7 +135,7 @@ does not discover or require `plainroot-state`.
   after C++ and CLI contracts stabilize.
 - Return structured codes and parameters for host localization.
 - Keep Lua runtime and execution policy outside the core library. Meson builds
-  the adapter as a separate optional Lua 5.4 module.
+  the adapter as a separate optional module for Lua 5.4 or 5.5.
 
 **Tests:** numeric and text validation, typed report conversion, invalid rule
 configuration, input and chain limits, strict option parsing, and proof that
