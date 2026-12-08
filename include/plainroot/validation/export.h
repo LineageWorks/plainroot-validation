@@ -1,3 +1,8 @@
+/**
+ * @file
+ * @brief Symbol visibility annotations for the Validation shared library.
+ */
+
 #ifndef PLAINROOT_VALIDATION_EXPORT_H
 #define PLAINROOT_VALIDATION_EXPORT_H
 

@@ -1,3 +1,8 @@
+/**
+ * @file
+ * @brief C++ result, report, and pattern wrappers for validation.
+ */
+
 #ifndef PLAINROOT_VALIDATION_VALIDATION_HPP
 #define PLAINROOT_VALIDATION_VALIDATION_HPP
 

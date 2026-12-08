@@ -1,3 +1,12 @@
+/**
+ * @file
+ * @brief Bounded validation reports, typed parsing, pattern matching, and common validation rules.
+ *
+ * Reports collect structured issues within API limits. Typed parsers
+ * distinguish rejection of user input from API errors. Consumers choose how
+ * to translate issue codes and parameters.
+ */
+
 #ifndef PLAINROOT_VALIDATION_VALIDATION_H
 #define PLAINROOT_VALIDATION_VALIDATION_H
 
@@ -88,7 +97,7 @@ typedef struct plainroot_validation_parameter_v1 {
 typedef struct plainroot_validation_issue_v1 {
   uint32_t struct_size;
   plainroot_validation_issue_code_v1 code;
-  /* Optional context, UTF-8 without U+0000. The report copies the bytes. */
+  /** Optional context, UTF-8 without U+0000. The report copies the bytes. */
   const char *field;
   size_t field_size;
   const plainroot_validation_parameter_v1 *parameters;
@@ -97,7 +106,7 @@ typedef struct plainroot_validation_issue_v1 {
 
 typedef struct plainroot_validation_report_options_v1 {
   uint32_t struct_size;
-  /* Zero selects the documented default. */
+  /** Zero selects the documented default. */
   uint32_t maximum_issues;
   uint32_t maximum_parameters_per_issue;
   uint64_t maximum_text_bytes;
@@ -133,7 +142,7 @@ typedef struct plainroot_validation_pattern plainroot_validation_pattern;
 
 typedef struct plainroot_validation_parse_options_v1 {
   uint32_t struct_size;
-  /* Zero selects the documented default. */
+  /** Zero selects the documented default. */
   uint32_t maximum_input_bytes;
   uint8_t trim_ascii_whitespace;
   uint8_t boolean_case_insensitive_ascii;
@@ -145,7 +154,7 @@ typedef struct plainroot_validation_parse_i64_result_v1 {
   uint32_t struct_size;
   uint8_t parsed;
   int64_t value;
-  /* NONE on success; otherwise describes invalid user input. */
+  /** NONE on success; otherwise describes invalid user input. */
   plainroot_validation_issue_code_v1 failure_code;
 } plainroot_validation_parse_i64_result_v1;
 
@@ -172,13 +181,13 @@ typedef struct plainroot_validation_parse_bool_result_v1 {
 
 typedef struct plainroot_validation_text_options_v1 {
   uint32_t struct_size;
-  /* Zero selects the documented default. */
+  /** Zero selects the documented default. */
   uint32_t maximum_input_bytes;
 } plainroot_validation_text_options_v1;
 
 typedef struct plainroot_validation_pattern_options_v1 {
   uint32_t struct_size;
-  /* Zero selects the documented default. */
+  /** Zero selects the documented default. */
   uint32_t maximum_pattern_bytes;
 } plainroot_validation_pattern_options_v1;
 
@@ -218,7 +227,7 @@ PLAINROOT_VALIDATION_API const char *
 plainroot_validation_issue_code_name_v1(
     plainroot_validation_issue_code_v1 issue_code);
 
-/* These checks append an issue when the value is invalid, and return OK when
+/** These checks append an issue when the value is invalid, and return OK when
  * the check itself ran successfully. Range bounds are inclusive. Bounds are
  * rule data; invalid bounds return INVALID_RULE without changing the report. */
 PLAINROOT_VALIDATION_API plainroot_validation_result_v1
@@ -238,7 +247,7 @@ plainroot_validation_validate_finite_f64_v1(
     plainroot_validation_report *report, const char *field, size_t field_size,
     double value);
 
-/* Parsers are locale-independent. On malformed/out-of-range text they return
+/** Parsers are locale-independent. On malformed/out-of-range text they return
  * OK with parsed=0 and a failure_code; on operational errors they return an
  * error status. Result value is zeroed whenever parsing fails. */
 PLAINROOT_VALIDATION_API plainroot_validation_result_v1
@@ -262,7 +271,7 @@ plainroot_validation_parse_bool_text_v1(
     const plainroot_validation_parse_options_v1 *options,
     plainroot_validation_parse_bool_result_v1 *output);
 
-/* Text checks append an issue for invalid text, including malformed UTF-8, and
+/** Text checks append an issue for invalid text, including malformed UTF-8, and
  * return OK if the check ran. Human text length counts Unicode scalar values,
  * not bytes or grapheme clusters. Zero options select a 64 KiB input limit;
  * the hard limit is 1 MiB. Nonblank uses Unicode 17.0 White_Space. */
@@ -292,7 +301,7 @@ plainroot_validation_validate_email_text_v1(
     const char *text, size_t text_size,
     const plainroot_validation_text_options_v1 *options);
 
-/* Regex support uses RE2 in UTF-8 mode. Patterns are data, not executable
+/** Regex support uses RE2 in UTF-8 mode. Patterns are data, not executable
  * code. The default pattern limit is 4 KiB; the hard pattern limit is 64 KiB.
  * RE2's compiled program and cache budget is 8 MiB. Inputs use the text byte
  * limits above. Full mode matches the whole input; partial mode finds a
@@ -314,7 +323,7 @@ plainroot_validation_validate_pattern_v1(
     const plainroot_validation_pattern *pattern,
     plainroot_validation_pattern_match_mode_v1 mode);
 
-/* Zero option fields select defaults. Unknown future option fields are
+/** Zero option fields select defaults. Unknown future option fields are
  * ignored according to struct_size. The output handle is owned by the caller. */
 PLAINROOT_VALIDATION_API plainroot_validation_result_v1
 plainroot_validation_report_create_v1(
@@ -325,13 +334,13 @@ plainroot_validation_report_retain_v1(plainroot_validation_report *report);
 PLAINROOT_VALIDATION_API void
 plainroot_validation_report_release_v1(plainroot_validation_report *report);
 
-/* The report copies all issue data. Failed additions leave it unchanged.
+/** The report copies all issue data. Failed additions leave it unchanged.
  * Mutation is single-owner and must not race with reads. */
 PLAINROOT_VALIDATION_API plainroot_validation_result_v1
 plainroot_validation_report_add_issue_v1(
     plainroot_validation_report *report,
     const plainroot_validation_issue_v1 *issue);
-/* Sealing is idempotent. A sealed report can be shared for concurrent reads. */
+/** Sealing is idempotent. A sealed report can be shared for concurrent reads. */
 PLAINROOT_VALIDATION_API plainroot_validation_result_v1
 plainroot_validation_report_seal_v1(plainroot_validation_report *report);
 PLAINROOT_VALIDATION_API plainroot_validation_result_v1
@@ -340,7 +349,7 @@ plainroot_validation_report_is_valid_v1(
 PLAINROOT_VALIDATION_API plainroot_validation_result_v1
 plainroot_validation_report_issue_count_v1(
     const plainroot_validation_report *report, size_t *issue_count);
-/* Returned text pointers are borrowed from the sealed report and remain valid
+/** Returned text pointers are borrowed from the sealed report and remain valid
  * until the report is released. Output struct_size must be initialized. */
 PLAINROOT_VALIDATION_API plainroot_validation_result_v1
 plainroot_validation_report_get_issue_v1(
